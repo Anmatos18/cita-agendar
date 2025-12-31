@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>D'Caro Salón | Sistema de Citas</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #f8cdda, #fbc2eb);
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+        }
+        h1, h2 {
+            text-align: center;
+            color: #c2185b;
+        }
+        label {
+            font-weight: bold;
+            display: block;
+            margin-top: 10px;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            box-sizing: border-box;
+        }
+        button {
+            margin-top: 15px;
+            padding: 10px;
+            background: #c2185b;
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        button:hover {
+            opacity: 0.9;
+        }
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #cccccc;
+            padding: 10px;
+            text-align: center;
+        }
+        th {
+            background: #f8bbd0;
+        }
+        .delete {
+            background: #d32f2f;
+        }
+        footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            background: #f8bbd0;
+            border-radius: 10px;
+        }
+        footer a {
+            color: #c2185b;
+            font-weight: bold;
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>💄 D'Caro Salón</h1>
+    <h2>Agendar Cita</h2>
+
+    <form id="formCita">
+        <label for="cliente">Cliente</label>
+        <input type="text" id="cliente" required>
+
+        <label for="telefono">Teléfono</label>
+        <input type="tel" id="telefono" required>
+
+        <label for="servicio">Servicio</label>
+        <select id="servicio" required>
+            <option value="">Seleccione</option>
+            <option>Corte</option>
+            <option>Tinte</option>
+            <option>Peinado</option>
+            <option>Manicure</option>
+            <option>Pedicure</option>
+        </select>
+
+        <label for="fecha">Fecha</label>
+        <input type="date" id="fecha" required>
+
+        <label for="hora">Hora</label>
+        <input type="time" id="hora" required>
+
+        <button type="submit">Guardar Cita</button>
+    </form>
+
+    <h2>📋 Citas Agendadas</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Cliente</th>
+                <th>Teléfono</th>
+                <th>Servicio</th>
+                <th>Fecha</th>
+                <th>Hora</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody id="tablaCitas"></tbody>
+    </table>
+
+    <footer>
+        <p>
+            <strong>Autor:</strong> Angel Antonio Matos Pérez (Anthony)<br>
+            Estudiante de Ingeniería en Software<br>
+            <a href="https://youtube.com/shorts/Lin5as5l70o?feature=share"
+               target="_blank"
+               rel="noopener noreferrer">
+                Ver mi menú en YouTube 🎥
+            </a>
+        </p>
+    </footer>
+</div>
+
+<script>
+const form = document.getElementById("formCita");
+const tabla = document.getElementById("tablaCitas");
+
+let citas = JSON.parse(localStorage.getItem("citas")) || [];
+
+form.addEventListener("submit", function (e) {
+    e.preventDefault();
+
+    const cita = {
+        cliente: document.getElementById("cliente").value,
+        telefono: document.getElementById("telefono").value,
+        servicio: document.getElementById("servicio").value,
+        fecha: document.getElementById("fecha").value,
+        hora: document.getElementById("hora").value
+    };
+
+    const existe = citas.some(c =>
+        c.fecha === cita.fecha && c.hora === cita.hora
+    );
+
+    if (existe) {
+        alert("❌ Ya existe una cita en esa fecha y hora");
+        return;
+    }
+
+    citas.push(cita);
+    localStorage.setItem("citas", JSON.stringify(citas));
+
+    form.reset();
+    mostrarCitas();
+});
+
+function mostrarCitas() {
+    tabla.innerHTML = "";
+
+    citas.forEach((cita, index) => {
+        tabla.innerHTML += `
+            <tr>
+                <td>${cita.cliente}</td>
+                <td>${cita.telefono}</td>
+                <td>${cita.servicio}</td>
+                <td>${cita.fecha}</td>
+                <td>${cita.hora}</td>
+                <td>
+                    <button class="delete" onclick="eliminarCita(${index})">
+                        Eliminar
+                    </button>
+                </td>
+            </tr>
+        `;
+    });
+}
+
+function eliminarCita(index) {
+    citas.splice(index, 1);
+    localStorage.setItem("citas", JSON.stringify(citas));
+    mostrarCitas();
+}
+
+mostrarCitas();
+</script>
+
+</body>
+</html>
+
+
